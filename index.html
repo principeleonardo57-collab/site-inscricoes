@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solicitar Verificado — Rush Zone</title>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background: #0a0a0f;
+            color: #fff;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+        }
+        .admin-container {
+            max-width: 700px;
+        }
+        h1, h2 {
+            text-align: center;
+            color: #00ccff;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 18px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #ccc;
+            font-size: 15px;
+        }
+        input, select {
+            width: 100%;
+            padding: 14px;
+            background: #12121f;
+            border: 1px solid #2a2a44;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 15px;
+            outline: none;
+        }
+        input:focus, select:focus {
+            border-color: #0099ff;
+        }
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #0099ff, #00ccff);
+            border: none;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 153, 255, 0.4);
+        }
+        .hidden {
+            display: none !important;
+        }
+        .request-card {
+            background: #12121f;
+            border: 1px solid #2a2a44;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+        .request-card h3 {
+            color: #00ccff;
+            margin-bottom: 12px;
+        }
+        .request-card p {
+            color: #bbb;
+            margin: 6px 0;
+            font-size: 14px;
+        }
+        .status-pending { color: #ffcc00; font-weight: 600; }
+        .status-accepted { color: #00ff88; font-weight: 600; }
+        .status-rejected { color: #ff4444; font-weight: 600; }
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .btn-accept {
+            flex: 1;
+            background: #00aa55;
+        }
+        .btn-accept:hover {
+            box-shadow: 0 5px 20px rgba(0, 170, 85, 0.4);
+        }
+        .btn-reject {
+            flex: 1;
+            background: #cc2222;
+        }
+        .btn-reject:hover {
+            box-shadow: 0 5px 20px rgba(204, 34, 34, 0.4);
+        }
+        .photo-preview {
+            max-width: 100%;
+            border-radius: 8px;
+            margin-top: 10px;
+            display: none;
+        }
+        .success-msg {
+            background: rgba(0, 170, 85, 0.15);
+            border: 1px solid #00aa55;
+            color: #00ff88;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            margin-top: 20px;
+            display: none;
+        }
+        .login-box {
+            max-width: 400px;
+            margin: 100px auto;
+            background: #12121f;
+            padding: 30px;
+            border-radius: 12px;
+            border: 1px solid #2a2a44;
+        }
+        .view-admin-link {
+            text-align: center;
+            margin-top: 20px;
+        }
+        .view-admin-link a {
+            color: #555;
+            font-size: 12px;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+
+<!-- ============= FORMULÁRIO PÚBLICO ============= -->
+<div id="form-section" class="container">
+    <h1>✅ SOLICITAR VERIFICADO — Rush Zone</h1>
+    
+    <div class="form-group">
+        <label>📝 Seu Nome Real</label>
+        <input type="text" id="nomeReal" placeholder="Digite seu nome completo">
+    </div>
+
+    <div class="form-group">
+        <label>🎮 Nick no Rush Zone</label>
+        <input type="text" id="nickJogo" placeholder="Seu nome dentro do jogo">
+    </div>
+
+    <div class="form-group">
+        <label>🆔 ID da Conta (Rush Zone)</label>
+        <input type="text" id="idJogo" placeholder="Número do seu ID">
+    </div>
+
+    <div class="form-group">
+        <label>💬 Usuário do Discord</label>
+        <input type="text" id="discordUser" placeholder="Ex: nome#0000">
+    </div>
+
+    <div class="form-group">
+        <label>📱 Plataforma Principal</label>
+        <select id="plataforma">
+            <option value="">Selecione sua plataforma</option>
+            <option value="TikTok">TikTok</option>
+            <option value="YouTube">YouTube</option>
+            <option value="Kwai">Kwai</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label>🔗 @ do seu Perfil</label>
+        <input type="text" id="userPerfil" placeholder="Ex: @seuperfil">
+    </div>
+
+    <div class="form-group">
+        <label>👥 Quantos Seguidores você tem?</label>
+        <input type="text" id="seguidores" placeholder="Ex: 1.500">
+    </div>
+
+    <div class="form-group">
+        <label>📸 Foto do seu Perfil (print da plataforma)</label>
+        <input type="file" id="fotoPerfil" accept="image/*">
+        <img id="previewImg" class="photo-preview" alt="Prévia da foto">
+    </div>
+
+    <button onclick="enviarFormulario()">📤 ENVIAR SOLICITAÇÃO</button>
+    
+    <div id="sucessoMsg" class="success-msg">
+        ✅ Solicitação enviada com sucesso! Aguarde a análise da equipe! 🎉
+    </div>
+    
+    <div class="view-admin-link">
+        <a href="#admin" onclick="mostrarLogin()">Painel Administrativo</a>
+    </div>
+</div>
+
+<!-- ============= SENHA DO PAINEL ============= -->
+<div id="admin-login" class="login-box hidden">
+    <h2>🔐 Painel Administrativo</h2>
+    <div class="form-group">
+        <label>Digite a senha:</label>
+        <input type="password" id="senhaAdmin" placeholder="Senha...">
+    </div>
+    <button onclick="verificarSenha()">🔑 ENTRAR</button>
+</div>
+
+<!-- ============= PAINEL DE APROVAÇÃO ============= -->
+<div id="admin-panel" class="admin-container hidden">
+    <h1>📋 SOLICITAÇÕES DE VERIFICADO</h1>
+    <div id="lista-solicitacoes">
+        <!-- Solicitações aparecem aqui -->
+    </div>
+</div>
+
+<script>
+// ============= SUAS CREDENCIAIS JÁ ESTÃO AQUI! ✅ =============
+const firebaseConfig = {
+  apiKey: "AIzaSyAbAdQp0eTzFZ_oreCUYHuo4RsJMdgVnM0",
+  authDomain: "rushzone-verificado.firebaseapp.com",
+  projectId: "rushzone-verificado",
+  storageBucket: "rushzone-verificado.firebasestorage.app",
+  messagingSenderId: "943627659824",
+  appId: "1:943627659824:web:636fd0757c197c85a0dbf5"
+};
+
+// Inicializar Firebase
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+// 🔑 Senha do painel
+const SENHA_ADMIN = "zone1231";
+
+// Armazenar imagem como base64
+let fotoBase64 = "";
+
+document.addEventListener('DOMContentLoaded', () => {
+    // Prévia da foto
+    document.getElementById('fotoPerfil').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                fotoBase64 = e.target.result;
+                const preview = document.getElementById('previewImg');
+                preview.src = fotoBase64;
+                preview.style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+
+    // Verificar hash na URL
+    if (window.location.hash === '#admin') {
+        mostrarLogin();
+    }
+});
+
+function mostrarLogin() {
+    document.getElementById('form-section').classList.add('hidden');
+    document.getElementById('admin-login').classList.remove('hidden');
+}
+
+function verificarSenha() {
+    const senhaDigitada = document.getElementById('senhaAdmin').value;
+    if (senhaDigitada === SENHA_ADMIN) {
+        document.getElementById('admin-login').classList.add('hidden');
+        document.getElementById('admin-panel').classList.remove('hidden');
+        carregarSolicitacoes();
+    } else {
+        alert('❌ Senha incorreta!');
+    }
+}
+
+async function enviarFormulario() {
+    const nomeReal = document.getElementById('nomeReal').value.trim();
+    const nickJogo = document.getElementById('nickJogo').value.trim();
+    const idJogo = document.getElementById('idJogo').value.trim();
+    const discordUser = document.getElementById('discordUser').value.trim();
+    const plataforma = document.getElementById('plataforma').value;
+    const userPerfil = document.getElementById('userPerfil').value.trim();
+    const seguidores = document.getElementById('seguidores').value.trim();
+
+    if (!nomeReal || !nickJogo || !idJogo || !discordUser || !plataforma || !userPerfil || !seguidores) {
+        alert('⚠️ Preencha todos os campos!');
+        return;
+    }
+
+    try {
+        await db.collection('solicitacoes').add({
+            nomeReal,
+            nickJogo,
+            idJogo,
+            discordUser,
+            plataforma,
+            userPerfil,
+            seguidores,
+            fotoPerfil: fotoBase64,
+            status: 'pendente',
+            data: firebase.firestore.FieldValue.serverTimestamp()
+        });
+
+        // Mostrar mensagem de sucesso
+        document.getElementById('sucessoMsg').style.display = 'block';
+        
+        // Limpar formulário
+        document.getElementById('nomeReal').value = '';
+        document.getElementById('nickJogo').value = '';
+        document.getElementById('idJogo').value = '';
+        document.getElementById('discordUser').value = '';
+        document.getElementById('plataforma').value = '';
+        document.getElementById('userPerfil').value = '';
+        document.getElementById('seguidores').value = '';
+        document.getElementById('previewImg').style.display = 'none';
+        fotoBase64 = '';
+
+        // Esconder mensagem após 5s
+        setTimeout(() => {
+            document.getElementById('sucessoMsg').style.display = 'none';
+        }, 5000);
+
+    } catch (erro) {
+        console.error('Erro:', erro);
+        alert('❌ Erro ao enviar. Tente novamente!');
+    }
+}
+
+function carregarSolicitacoes() {
+    db.collection('solicitacoes').orderBy('data', 'desc').onSnapshot((snapshot) => {
+        const lista = document.getElementById('lista-solicitacoes');
+        lista.innerHTML = '';
+
+        if (snapshot.empty) {
+            lista.innerHTML = '<p style="text-align:center;color:#777;padding:30px;">Nenhuma solicitação ainda!</p>';
+            return;
+        }
+
+        snapshot.forEach((doc) => {
+            const dados = doc.data();
+            const idDoc = doc.id;
+            
+            let statusClasse = 'status-pending';
+            let statusTexto = '⏳ PENDENTE';
+            
+            if (dados.status === 'aceito') {
+                statusClasse = 'status-accepted';
+                statusTexto = '✅ ACEITO';
+            } else if (dados.status === 'recusado') {
+                statusClasse = 'status-rejected';
+                statusTexto = '❌ RECUSADO';
+            }
+
+            const card = document.createElement('div');
+            card.className = 'request-card';
+            card.innerHTML = `
+                <h3>${dados.nickJogo} <span class="${statusClasse}" style="font-size:14px;float:right;">${statusTexto}</span></h3>
+                <p><strong>Nome Real:</strong> ${dados.nomeReal}</p>
+                <p><strong>ID Rush Zone:</strong> ${dados.idJogo}</p>
+                <p><strong>Discord:</strong> ${dados.discordUser}</p>
+                <p><strong>Plataforma:</strong> ${dados.plataforma} — ${dados.userPerfil}</p>
+                <p><strong>Seguidores:</strong> ${dados.seguidores}</p>
+                ${dados.fotoPerfil ? `<p><strong>Foto:</strong></p><img src="${dados.fotoPerfil}" style="max-width:200px;border-radius:6px;">` : '<p><strong>Foto:</strong> Não enviada</p>'}
+                ${dados.status === 'pendente' ? `
+                <div class="action-buttons">
+                    <button class="btn-accept" onclick="aceitarSolicitacao('${idDoc}')">✅ ACEITAR</button>
+                    <button class="btn-reject" onclick="recusarSolicitacao('${idDoc}')">❌ RECUSAR</button>
+                </div>
+                ` : ''}
+            `;
+            lista.appendChild(card);
+        });
+    });
+}
+
+async function aceitarSolicitacao(id) {
+    if (confirm('✅ Aceitar esta solicitação?')) {
+        await db.collection('solicitacoes').doc(id).update({ status: 'aceito' });
+    }
+}
+
+async function recusarSolicitacao(id) {
+    if (confirm('❌ Recusar esta solicitação?')) {
+        await db.collection('solicitacoes').doc(id).update({ status: 'recusado' });
+    }
+}
+</script>
+</body>
+</html>
